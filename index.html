@@ -99,6 +99,21 @@ table.t tr.s td{font-weight:600}
 .quick a{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:8px 12px 8px 8px;color:inherit;text-decoration:none}
 .quick img{width:54px;height:66px;object-fit:cover;border-radius:6px;display:block}
 .quick b{display:block;color:var(--ink);font:600 16px/1.25 Georgia,serif}.quick span{font-size:13px;color:var(--muted)}.quick em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.lib{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:700px){.lib{grid-template-columns:repeat(3,1fr)}}@media (min-width:1050px){.lib{grid-template-columns:repeat(5,1fr)}}
+.li{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.li.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.zb{position:relative;overflow:hidden;aspect-ratio:4/5;background:var(--chip);border:0;padding:0;cursor:zoom-in;display:block;width:100%}
+.zb img{width:100%;height:100%;object-fit:cover;display:block}
+.zb.border img{transform:scale(4.5);transform-origin:15% 55%}.zb.door img{transform:scale(1.9);transform-origin:38% 52%}.zb.head img{transform:scale(2.7);transform-origin:50% 23%}
+.rk{position:absolute;left:6px;top:6px;background:var(--accent);color:var(--accent-ink);font:700 13px/1 system-ui;border-radius:999px;padding:5px 8px}
+.li .b{padding:8px 9px 10px;font-size:13px;line-height:1.35;flex:1;display:flex;flex-direction:column;gap:4px}
+.li .tt{font:600 14.5px/1.25 Georgia,serif}.li .cd{color:var(--muted);font-size:12px}.li .cn{color:var(--bad)}
+.use{margin-top:auto;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer}
+.li.sel .use{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bld{display:grid;gap:10px;max-width:760px}.bld label{font-size:13px;color:var(--muted);display:block}
+.bld select{width:100%;font:inherit;font-size:15px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}.chk input{margin-top:4px;width:18px;height:18px}
 ul.plain{margin:0;padding-left:18px;font-size:14.5px;max-width:85ch}ul.plain li{margin:0 0 6px}
 footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13.5px}
 </style>
@@ -125,7 +140,8 @@ let cur=null,filter='all',list=[],idx=0;
 $('#sub').textContent=`Every picture made for the pooja room so far: ${S.total} pictures in ${S.rounds.length} sets, newest first. Start with Best picks, or tap a round. Tap any picture to see it large.`;
 $('#foot').textContent=`Pictures are computer-drawn design studies, not photographs of finished work. Sizes come from the drawings, never from a picture. Updated ${S.generated}.`;
 const tabs=$('#tabs');const P=window.PICKS;
-if(P){const b=document.createElement('button');b.className='tab';b.dataset.k='picks';b.innerHTML='★ Best picks<small>'+P.shortlist.length+'</small>';b.onclick=()=>{location.hash='picks'};tabs.appendChild(b)}
+if(P){const b=document.createElement('button');b.className='tab';b.dataset.k='picks';b.innerHTML='★ Best picks<small>'+P.shortlist.length+'</small>';b.onclick=()=>{location.hash='picks'};tabs.appendChild(b);
+ if(P.library){const c=document.createElement('button');c.className='tab';c.dataset.k='parts';c.innerHTML='Top 10s and parts<small>'+P.library.groups.reduce((n,g)=>n+g.items.length,0)+'</small>';c.onclick=()=>{location.hash='parts'};tabs.appendChild(c)}}
 S.rounds.forEach(r=>{const b=document.createElement('button');b.className='tab';b.dataset.k=r.key;b.innerHTML=`${esc(r.title)}<small>${r.count}</small>`;b.onclick=()=>{location.hash=r.key};tabs.appendChild(b)});
 function show(im){return filter==='all'||(filter==='ok'&&im.ok===true)||(filter==='main'&&im._main)}
 function pbtn(code,name,im,cls){const n=list.push({im:{f:im.f,l:im.l,d:'',ok:null},g:{id:code,name}})-1;
@@ -159,7 +175,32 @@ function renderPicks(){
   h+='<h3 class="sec">What this critique cannot tell you</h3><ul class="plain">'+P.limits.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
   $('#main').innerHTML=h;
 }
+const SEL={};
+function renderParts(){
+  const L=P.library;tabs.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.k==='parts');if(b.dataset.k==='parts')b.scrollIntoView({inline:'center',block:'nearest'})});
+  L.groups.forEach(g=>{if(g.items[0].words&&SEL[g.key]==null)SEL[g.key]=0});
+  list=[];let h=`<div class="rhead"><h2>Top 10s and parts</h2><span class="date">updated ${esc(P.updated)}</span></div><p class="lead">${esc(L.intro)}</p>`;
+  h+='<p class="note">Jump to: '+L.groups.map(g=>`<a href="#parts" data-j="g-${g.key}">${esc(g.title.replace(/ \(.*\)/,''))}</a>`).join(' · ')+' · <a href="#parts" data-j="g-extras">Extra ideas</a> · <a href="#parts" data-j="g-build">Build your own</a></p>';
+  L.groups.forEach(g=>{
+    h+=`<h3 class="sec" id="g-${g.key}" style="scroll-margin-top:70px">${esc(g.title)}</h3><p class="note">${esc(g.note)}${g.zoom?' Pictures are zoomed in on the part; tap one to see the whole door.':''}</p><div class="lib">`;
+    g.items.forEach((it,i)=>{const n=list.push({im:{f:it.im.f,l:it.title,d:it.why+(it.con?' Watch out: '+it.con:''),ok:null},g:{id:it.code,name:g.title}})-1;
+      h+=`<div class="li${g.items[0].words&&SEL[g.key]===i?' sel':''}"><button class="zb pic ${it.zoom||''}" data-n="${n}"><img loading="lazy" decoding="async" src="${esc(it.zoom==='border'?it.im.f:it.im.t)}" alt="${esc(it.title)}"><span class="rk">${i+1}</span></button><div class="b"><span class="tt">${esc(it.title)}</span><span class="cd">${esc(it.code)}${it.overall!=null&&g.key==='door'?' · average '+it.overall:''}</span><span>${esc(it.why)}</span>${it.con?`<span class="cn">${esc(it.con)}</span>`:''}${it.words?`<button class="use" data-g="${g.key}" data-i="${i}">${SEL[g.key]===i?'In my design ✓':'Use in my design'}</button>`:''}</div></div>`});
+    h+='</div>'});
+  h+=`<h3 class="sec" id="g-extras" style="scroll-margin-top:70px">Extra ideas from older rounds</h3><p class="note">Small touches the critics wanted to keep from earlier pictures. The pictures themselves break today's rules (four doors, brass, plain slabs); look only at the named detail.</p><div class="lib">`;
+  L.extras.forEach(x=>{const n=list.push({im:{f:x.im.f,l:x.title,d:x.why,ok:null},g:{id:x.code,name:'Extra idea'}})-1;
+    h+=`<div class="li${SEL['x_'+x.key]?' sel':''}"><button class="zb pic" data-n="${n}"><img loading="lazy" src="${esc(x.im.t)}" alt=""></button><div class="b"><span class="tt">${esc(x.title)}</span><span class="cd">${esc(x.code)}</span><span>${esc(x.why)}</span><button class="use" data-x="${x.key}">${SEL['x_'+x.key]?'Added ✓':'Add to my design'}</button></div></div>`});
+  h+='</div>';
+  h+=`<h3 class="sec" id="g-build" style="scroll-margin-top:70px">Build your own door</h3><p class="note">Choose one of each. The prompt below updates as you choose. Paste it into an image app; to see it in your own room, attach a photo of the pooja opening and add: "Edit this photo. Keep the walls, floor, TV unit and everything else unchanged."</p><div class="bld">`;
+  L.groups.filter(g=>g.items[0].words).forEach(g=>{h+=`<div><label>${esc(g.title.replace(/Top 10 |, ranked| \(.*\)/g,''))}</label><select data-g="${g.key}">${g.items.map((it,i)=>`<option value="${i}"${SEL[g.key]===i?' selected':''}>${i+1}. ${esc(it.title)} (${esc(it.code)})</option>`).join('')}</select></div>`});
+  h+='<div>'+L.extras.map(x=>`<label class="chk"><input type="checkbox" data-xk="${x.key}"${SEL['x_'+x.key]?' checked':''}> ${esc(x.title)}</label>`).join('')+'</div>';
+  h+=`<div class="prompt" id="bp"></div><div><button class="copy" data-c="bp">Copy prompt</button></div></div>`;
+  $('#main').innerHTML=h;updPrompt();
+}
+function updPrompt(){const L=P.library,w={};L.groups.forEach(g=>{if(g.items[0].words)w[g.key]=g.items[SEL[g.key]||0].words});
+  const ex=L.extras.filter(x=>SEL['x_'+x.key]).map(x=>x.words+' ').join('');
+  const t=L.template.replace(/\{(\w+)\}/g,(m,k)=>k==='extras'?ex:(w[k]||''));const e=document.getElementById('bp');if(e)e.textContent=t}
 function render(){
+  if(cur==='parts'&&P&&P.library){renderParts();return}
   if(cur==='picks'&&P){renderPicks();return}
   const r=S.rounds.find(x=>x.key===cur)||S.rounds[0];cur=r.key;
   tabs.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.k===cur);if(b.dataset.k===cur)b.scrollIntoView({inline:'center',block:'nearest'})});
@@ -180,7 +221,7 @@ function render(){
   if(!any)h+='<p class="empty">No pictures match this filter in this round.</p>';
   $('#main').innerHTML=h;
 }
-$('#main').addEventListener('click',e=>{const j=e.target.closest('[data-j]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.j);if(t)t.scrollIntoView({behavior:'smooth'});return}const cb=e.target.closest('.copy');if(cb){const t=document.getElementById(cb.dataset.c).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cb.textContent='Copied ✓'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(cb.dataset.c));const s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent='Selected: now copy'});return}const f=e.target.closest('.f');if(f){filter=f.dataset.f;render();return}const p=e.target.closest('.pic');if(p)open(+p.dataset.n)});
+$('#main').addEventListener('click',e=>{const j=e.target.closest('[data-j]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.j);if(t)t.scrollIntoView({behavior:'smooth'});return}const u=e.target.closest('.use');if(u){if(u.dataset.x){SEL['x_'+u.dataset.x]=!SEL['x_'+u.dataset.x]}else{SEL[u.dataset.g]=+u.dataset.i}const y=scrollY;renderParts();scrollTo(0,y);return}const cb=e.target.closest('.copy');if(cb){const t=document.getElementById(cb.dataset.c).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cb.textContent='Copied ✓'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(cb.dataset.c));const s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent='Selected: now copy'});return}const f=e.target.closest('.f');if(f){filter=f.dataset.f;render();return}const p=e.target.closest('.pic');if(p)open(+p.dataset.n)});
 function open(n){idx=n;const {im,g}=list[n];$('#lbi').src=im.f;$('#lbi').alt=(g.id?g.id+' ':'')+im.l;$('#lbfull').href=im.f;
   $('#lbcount').textContent=`${n+1} of ${list.length}`;
   const st=im.ok===true?'✅ Passed':im.ok===false?'⚠ Not passed':'';
@@ -194,7 +235,8 @@ $('#lbimg').addEventListener('click',e=>{if(e.target.id==='lbimg')close()});
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 let tx=null;$('#lbimg').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
 $('#lbimg').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)},{passive:true});
-function route(){const k=location.hash.slice(1);cur=(P&&(k==='picks'||!k))?'picks':S.rounds.some(r=>r.key===k)?k:S.rounds[0].key;render();window.scrollTo(0,0)}
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.matches('select[data-g]')){SEL[t.dataset.g]=+t.value;document.querySelectorAll(`.use[data-g="${t.dataset.g}"]`).forEach(b=>{const on=+b.dataset.i===SEL[t.dataset.g];b.textContent=on?'In my design ✓':'Use in my design';b.closest('.li').classList.toggle('sel',on)});updPrompt()}if(t.matches('input[data-xk]')){SEL['x_'+t.dataset.xk]=t.checked;updPrompt()}});
+function route(){const k=location.hash.slice(1);cur=(P&&P.library&&k==='parts')?'parts':(P&&(k==='picks'||!k))?'picks':S.rounds.some(r=>r.key===k)?k:S.rounds[0].key;render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 </script>
 </body>
