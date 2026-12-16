@@ -61,6 +61,45 @@ h3.sec{font:600 14px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-sp
 #lbcap{padding:10px 16px 18px;font-size:14.5px;line-height:1.4;max-width:900px;margin:0 auto;width:100%}
 #lbcap b{font-weight:600}
 #lbcap .st{display:inline-block;margin-right:8px}
+.lead{font-size:17px;max-width:70ch;margin:6px 0 10px}
+.status{border:1px solid var(--line);border-left:4px solid var(--bad);background:var(--card);border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 16px;max-width:80ch}
+.pick{display:grid;gap:14px}
+@media (min-width:820px){.pick{grid-template-columns:minmax(260px,340px) 1fr}}
+.pick .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+.pick .shots .pic.big{grid-column:1/-1}
+.role{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.verdict{margin:4px 0 10px}
+.sc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+@media (min-width:520px){.sc{grid-template-columns:repeat(6,1fr)}}
+.sc div{background:var(--chip);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.25;color:var(--muted)}
+.sc b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sc .one b::after{content:"*";font-size:12px;color:var(--muted);margin-left:1px}
+.pc{display:grid;gap:10px;margin:0 0 8px}
+@media (min-width:620px){.pc{grid-template-columns:1fr 1fr}}
+.pc h4,.chg h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.pc .good h4{color:var(--good)}.pc .bad h4{color:var(--bad)}
+.pc ul{margin:0;padding-left:18px;font-size:14.5px}.pc li{margin:0 0 5px}
+.chg{border-top:1px solid var(--line);padding-top:8px;font-size:14.5px}
+.meta{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.rowc{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.rowc:first-child{border-top:0}
+.rowc .pic{border-radius:8px}.rowc .pic img{aspect-ratio:1/1.2}
+.rowc p{margin:2px 0 0;font-size:14.5px}
+.mix{font-size:14.5px}.mix p{margin:6px 0}
+.prompt{background:var(--chip);border-radius:8px;padding:10px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;margin:6px 0}
+.copy{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left;position:sticky;left:0;background:var(--card);white-space:normal;min-width:150px}
+table.t th{font-weight:600;color:var(--muted);font-size:12.5px}
+table.t tr.s td{font-weight:600}
+.quick{list-style:none;margin:0 0 6px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;max-width:720px}
+.quick li{border-top:1px solid var(--line)}.quick li:first-child{border-top:0}
+.quick a{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:8px 12px 8px 8px;color:inherit;text-decoration:none}
+.quick img{width:54px;height:66px;object-fit:cover;border-radius:6px;display:block}
+.quick b{display:block;color:var(--ink);font:600 16px/1.25 Georgia,serif}.quick span{font-size:13px;color:var(--muted)}.quick em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+ul.plain{margin:0;padding-left:18px;font-size:14.5px;max-width:85ch}ul.plain li{margin:0 0 6px}
 footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13.5px}
 </style>
 </head>
@@ -78,16 +117,50 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
   <div id="lbcap"></div>
 </div>
 <script src="data.js"></script>
+<script src="picks.js"></script>
 <script>
 const S=window.SITE,$=q=>document.querySelector(q);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let cur=null,filter='all',list=[],idx=0;
-$('#sub').textContent=`Every picture made for the pooja room so far: ${S.total} pictures in ${S.rounds.length} sets, newest first. Tap a round, then tap any picture to see it large.`;
+$('#sub').textContent=`Every picture made for the pooja room so far: ${S.total} pictures in ${S.rounds.length} sets, newest first. Start with Best picks, or tap a round. Tap any picture to see it large.`;
 $('#foot').textContent=`Pictures are computer-drawn design studies, not photographs of finished work. Sizes come from the drawings, never from a picture. Updated ${S.generated}.`;
-const tabs=$('#tabs');
+const tabs=$('#tabs');const P=window.PICKS;
+if(P){const b=document.createElement('button');b.className='tab';b.dataset.k='picks';b.innerHTML='★ Best picks<small>'+P.shortlist.length+'</small>';b.onclick=()=>{location.hash='picks'};tabs.appendChild(b)}
 S.rounds.forEach(r=>{const b=document.createElement('button');b.className='tab';b.dataset.k=r.key;b.innerHTML=`${esc(r.title)}<small>${r.count}</small>`;b.onclick=()=>{location.hash=r.key};tabs.appendChild(b)});
 function show(im){return filter==='all'||(filter==='ok'&&im.ok===true)||(filter==='main'&&im._main)}
+function pbtn(code,name,im,cls){const n=list.push({im:{f:im.f,l:im.l,d:'',ok:null},g:{id:code,name}})-1;
+  return `<button class="pic ${cls||''}" data-n="${n}" style="--ar:${cls==='big'?'4/5':'1/1'}"><img loading="lazy" decoding="async" src="${esc(im.t)}" alt="${esc(code+' '+im.l)}"><span class="cap"><span>${esc(im.l)}</span></span></button>`}
+function scores(d){return `<div class="sc">${P.lenses.map(([k,t])=>{const e=d.scores[k];return `<div class="${e.n===1?'one':''}"><b>${e.v==null?'–':e.v}</b>${esc(t)}</div>`}).join('')}</div>`}
+function renderPicks(){
+  tabs.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.k==='picks'));
+  list=[];let h=`<div class="rhead"><h2>Best picks</h2><span class="date">Critique of ${P.table.length} doorways · updated ${esc(P.updated)}</span></div><p class="lead">${esc(P.headline)}</p><p class="note">${esc(P.intro)} A star (*) marks a score from one critic only.</p><p class="status">${esc(P.status)}</p>`;
+  h+='<h3 class="sec">The seven to consider, in short</h3><ol class="quick">'+P.shortlist.map(d=>`<li><a href="#picks" data-j="p-${esc(d.code)}"><img src="${esc(d.imgs[0].t)}" alt=""><span><b>${esc(d.name)}</b>${esc(d.role)} · ${esc(d.code)}</span><em>${d.overall}</em></a></li>`).join('')+'</ol><p class="meta">The number is the average score out of 10. Tap a row for the pros and cons.</p>';
+  h+='<h3 class="sec">The shortlist: designs to consider</h3>';
+  P.shortlist.forEach((d,i)=>{
+    const c=d.cost.band?(d.cost.band[0]===d.cost.band[1]?d.cost.band[0]:d.cost.band[0]+' to '+d.cost.band[1])+' of 5':'';
+    h+=`<section id="p-${esc(d.code)}" class="group${i===0?' rec':''}" style="scroll-margin-top:70px"><div class="pick"><div class="shots">${d.imgs.map((im,j)=>pbtn(d.code,d.name,im,j===0?'big':'')).join('')}</div><div>
+    <div class="role">${i+1}. ${esc(d.role)}</div><div class="ghead"><span class="gid">${esc(d.code)}</span><span class="gname">${esc(d.name)}</span><span class="chip">Average ${d.overall}</span></div>
+    <p class="verdict">${esc(d.verdict)}</p>${scores(d)}
+    <div class="pc"><div class="good"><h4>Good</h4><ul>${d.pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="bad"><h4>Watch out</h4><ul>${d.cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <div class="chg"><h4>Change before building</h4>${esc(d.change)}</div>
+    <p class="meta">Cleaning: about ${esc(d.clean)} (critic's estimate) · Cost band ${esc(c)} · Build risk ${esc(d.cost.risk||'')}</p>
+    <details class="desc"><summary>What this design is</summary>${esc(d.desc)}</details></div></div></section>`});
+  const rows=(arr)=>`<section class="group">${arr.map(d=>`<div class="rowc">${pbtn(d.code,d.name,d.imgs[0])}<div><div class="ghead"><span class="gid">${esc(d.code)}</span><span class="gname" style="font-size:16px">${esc(d.name)}</span><span class="chip">Average ${d.overall}</span></div><p>${esc(d.why)}</p></div></div>`).join('')}</section>`;
+  h+='<h3 class="sec">Also worth a look</h3>'+rows(P.also);
+  h+='<h3 class="sec">Do not build as drawn</h3>'+rows(P.avoid);
+  h+='<h3 class="sec">Best parts to mix</h3><section class="group">'+P.parts.map(x=>`<div class="rowc">${pbtn(x.code,x.name,x.img)}<div><div class="ghead"><span class="gname" style="font-size:16px">${esc(x.part)}</span><span class="gid">${esc(x.code)}</span><span class="chip">${esc(x.name)}</span></div><p>${esc(x.why)}</p></div></div>`).join('')+'</section>';
+  h+='<h3 class="sec">Mixes to try on your phone</h3><p class="note">Copy a prompt into an image app. To see it in your own room, attach a photo of the pooja opening and add: "Edit this photo. Keep the walls, floor, TV unit and everything else unchanged."</p>';
+  P.hybrids.forEach((x,i)=>{h+=`<section class="group mix"><div class="role">${esc(x.tag)}</div><div class="ghead"><span class="gname">${esc(x.name)}</span>${x.from.map(c=>`<span class="gid">${esc(c)}</span>`).join('')}</div><p>${esc(x.what)}</p><div class="prompt" id="pr${i}">${esc(x.prompt)}</div><button class="copy" data-c="pr${i}">Copy prompt</button></section>`});
+  h+=`<h3 class="sec">All ${P.table.length} doorways, scored</h3><div class="tw"><table class="t"><tr><th>Design</th><th>Avg</th>${P.lenses.map(([k,t])=>`<th>${esc(t)}</th>`).join('')}</tr>`;
+  const sl=new Set(P.shortlist.map(d=>d.code));
+  P.table.forEach(d=>{h+=`<tr class="${sl.has(d.code)?'s':''}"><td>${esc(d.code)} ${esc(d.name)}${sl.has(d.code)?' ★':''}</td><td>${d.overall}</td>${P.lenses.map(([k])=>`<td>${d.scores[k].v==null?'–':d.scores[k].v}</td>`).join('')}</tr>`});
+  h+='</table></div><p class="meta">★ = on the shortlist. Each score is the average of the critics who answered that question. The average weighs the six questions equally; four of them are about upkeep and building, so plain designs score high.</p>';
+  h+='<h3 class="sec">Where I overruled or adjusted the critics</h3><ul class="plain">'+P.rulings.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+  h+='<h3 class="sec">What this critique cannot tell you</h3><ul class="plain">'+P.limits.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+  $('#main').innerHTML=h;
+}
 function render(){
+  if(cur==='picks'&&P){renderPicks();return}
   const r=S.rounds.find(x=>x.key===cur)||S.rounds[0];cur=r.key;
   tabs.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.k===cur);if(b.dataset.k===cur)b.scrollIntoView({inline:'center',block:'nearest'})});
   list=[];let h=`<div class="rhead"><h2>${esc(r.title)}</h2><span class="date">${esc(r.date)}${r.date?' · ':''}${r.count} pictures</span></div><p class="note">${esc(r.note)}</p>`;
@@ -107,7 +180,7 @@ function render(){
   if(!any)h+='<p class="empty">No pictures match this filter in this round.</p>';
   $('#main').innerHTML=h;
 }
-$('#main').addEventListener('click',e=>{const f=e.target.closest('.f');if(f){filter=f.dataset.f;render();return}const p=e.target.closest('.pic');if(p)open(+p.dataset.n)});
+$('#main').addEventListener('click',e=>{const j=e.target.closest('[data-j]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.j);if(t)t.scrollIntoView({behavior:'smooth'});return}const cb=e.target.closest('.copy');if(cb){const t=document.getElementById(cb.dataset.c).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cb.textContent='Copied ✓'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(cb.dataset.c));const s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent='Selected: now copy'});return}const f=e.target.closest('.f');if(f){filter=f.dataset.f;render();return}const p=e.target.closest('.pic');if(p)open(+p.dataset.n)});
 function open(n){idx=n;const {im,g}=list[n];$('#lbi').src=im.f;$('#lbi').alt=(g.id?g.id+' ':'')+im.l;$('#lbfull').href=im.f;
   $('#lbcount').textContent=`${n+1} of ${list.length}`;
   const st=im.ok===true?'✅ Passed':im.ok===false?'⚠ Not passed':'';
@@ -121,7 +194,7 @@ $('#lbimg').addEventListener('click',e=>{if(e.target.id==='lbimg')close()});
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 let tx=null;$('#lbimg').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
 $('#lbimg').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)},{passive:true});
-function route(){const k=location.hash.slice(1);cur=S.rounds.some(r=>r.key===k)?k:S.rounds[0].key;render();window.scrollTo(0,0)}
+function route(){const k=location.hash.slice(1);cur=(P&&(k==='picks'||!k))?'picks':S.rounds.some(r=>r.key===k)?k:S.rounds[0].key;render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 </script>
 </body>
